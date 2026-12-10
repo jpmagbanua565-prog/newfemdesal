@@ -3,22 +3,57 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>FEMDESAL — Admin</title>
+  <meta name="theme-color" content="#ffe4e1">
+  <title>FEMDESAL — Admin dashboard</title>
   <style>
+    :root { --rose: #b5475e; --ink: #39232a; --muted: #76666a; --pink: #ffe4e1; }
     * { box-sizing: border-box; }
-    body { margin: 0; min-height: 100vh; padding: 24px; background: #ffe4e1; color: #39232a; font-family: Arial, sans-serif; }
-    header { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:16px; padding:16px 24px; background:#fff; border-radius:10px; box-shadow:0 4px 14px #4a27241a; }
-    .brand { color:#b5475e; font-size:24px; font-weight:900; letter-spacing:1px; text-decoration:none; }
-    nav { display:flex; flex-wrap:wrap; gap:8px; }
-    nav a { padding:9px 12px; color:#713342; border-radius:6px; font-size:15px; font-weight:700; text-decoration:none; }
-    nav a:hover { background:#fff0f2; }
-    main { width:min(760px,100%); margin:48px auto; padding:clamp(24px,5vw,42px); background:#fffafa; border-radius:16px; box-shadow:0 18px 50px #5e2b3621; }
-    h1 { margin:0 0 12px; font-family:Georgia,serif; font-size:36px; }
-    p { line-height:1.6; color:#76666a; }
-    .status { padding:14px 16px; background:#fff0f2; border-radius:8px; color:#713342; }
-    button { padding:11px 16px; color:#fff; background:#b5475e; border:0; border-radius:7px; font-size:15px; font-weight:700; cursor:pointer; }
-    button:hover { background:#96384e; }
-    [hidden] { display:none !important; }
+    body { margin: 0; min-height: 100vh; padding: 24px; background: var(--pink); color: var(--ink); font-family: Arial, sans-serif; }
+    header { display: flex; align-items: center; justify-content: space-between; gap: 16px 24px; flex-wrap: wrap; padding: 16px 24px; background: #fff; border-radius: 10px; box-shadow: 0 4px 14px rgba(74,39,44,.1); }
+    .brand { color: var(--rose); font-size: 24px; font-weight: 900; letter-spacing: 1px; text-decoration: none; }
+    nav { display: flex; flex-wrap: wrap; gap: 6px; }
+    nav a { padding: 9px 11px; color: #713342; border-radius: 6px; font-size: 14px; font-weight: 700; text-decoration: none; }
+    nav a:hover { background: #fff0f2; }
+    .actions { display: flex; gap: 10px; }
+    button { min-height: 40px; padding: 9px 14px; color: #fff; background: var(--rose); border: 0; border-radius: 7px; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+    button:hover { background: #96384e; }
+    button:disabled { opacity: .6; cursor: wait; }
+    button.secondary { color: var(--rose); background: #fff0f2; }
+    main { width: min(1120px, 100%); margin: 42px auto; }
+    .heading { display: flex; align-items: end; justify-content: space-between; gap: 18px; flex-wrap: wrap; margin-bottom: 22px; }
+    .eyebrow { margin: 0 0 8px; color: var(--rose); font-size: 12px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; }
+    h1 { margin: 0; font-family: Georgia, serif; font-size: clamp(32px, 5vw, 44px); }
+    .subhead { margin: 8px 0 0; color: var(--muted); line-height: 1.5; }
+    .notice { margin: 0 0 20px; padding: 14px 16px; color: #713342; background: #fff; border: 1px solid #f1c7d0; border-radius: 9px; line-height: 1.5; }
+    .notice.error { color: #8a2434; background: #ffe8eb; }
+    .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 24px 0; }
+    .stat, .panel { background: #fffafa; border: 1px solid rgba(181,71,94,.12); border-radius: 14px; box-shadow: 0 8px 26px rgba(94,43,54,.07); }
+    .stat { padding: 22px; }
+    .stat-label { color: var(--muted); font-size: 14px; font-weight: 700; }
+    .stat-value { display: block; margin-top: 8px; color: var(--rose); font-family: Georgia, serif; font-size: 36px; }
+    .panel { overflow: hidden; }
+    .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 20px 22px; border-bottom: 1px solid #f0dfe2; }
+    h2 { margin: 0; font-size: 19px; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; text-align: left; }
+    th, td { padding: 14px 22px; border-bottom: 1px solid #f3e7e9; font-size: 14px; }
+    th { color: var(--muted); background: #fff6f7; font-size: 12px; letter-spacing: .6px; text-transform: uppercase; }
+    tr:last-child td { border-bottom: 0; }
+    .role { display: inline-flex; padding: 5px 9px; color: #713342; background: #fff0f2; border-radius: 999px; font-size: 12px; font-weight: 800; text-transform: capitalize; }
+    .role.admin { color: #fff; background: var(--rose); }
+    .empty { padding: 28px 22px; color: var(--muted); text-align: center; }
+    [hidden] { display: none !important; }
+    @media (max-width: 760px) {
+      body { padding: 12px; }
+      header { justify-content: center; padding: 16px; }
+      .brand { width: 100%; text-align: center; }
+      nav { justify-content: center; }
+      main { margin: 28px auto; }
+      .stats { grid-template-columns: 1fr; gap: 10px; }
+      .stat { padding: 17px 20px; }
+      .stat-value { display: inline; float: right; margin: -8px 0 0; font-size: 30px; }
+      th, td { padding: 12px 14px; }
+    }
   </style>
 </head>
 <body>
@@ -27,36 +62,101 @@
     <nav aria-label="Main navigation">
       <a href="index.html">Home</a><a href="contactus.html">Contact</a><a href="aboutus.html">About us</a><a href="products.html">Products</a><a href="login.html">Login</a><a href="SHOPPING_CART.html">Cart</a>
     </nav>
+    <div class="actions" id="admin-actions" hidden>
+      <button class="secondary" type="button" id="refresh-users">Refresh</button>
+      <button type="button" id="sign-out">Sign out</button>
+    </div>
   </header>
   <main>
-    <h1>Admin dashboard</h1>
-    <p class="status" id="status" role="status" aria-live="polite">Checking your administrator access…</p>
-    <section id="admin-content" hidden>
-      <p>You are signed in as <strong id="admin-email"></strong> with the administrator role.</p>
-      <p>This starter dashboard is ready for protected bakery-management features. Authorization is verified against the Supabase profile table; row-level security remains enforced by the database.</p>
-      <button type="button" id="sign-out">Sign out</button>
-    </section>
+    <div class="heading">
+      <div><p class="eyebrow">FEMDESAL management</p><h1>Admin dashboard</h1><p class="subhead" id="welcome">Checking your administrator access…</p></div>
+    </div>
+    <p class="notice" id="status" role="status" aria-live="polite">Connecting securely…</p>
+    <div id="dashboard" hidden>
+      <section class="stats" aria-label="Account overview">
+        <article class="stat"><span class="stat-label">Total accounts</span><strong class="stat-value" id="total-count">—</strong></article>
+        <article class="stat"><span class="stat-label">Customer accounts</span><strong class="stat-value" id="user-count">—</strong></article>
+        <article class="stat"><span class="stat-label">Administrators</span><strong class="stat-value" id="admin-count">—</strong></article>
+      </section>
+      <section class="panel" aria-labelledby="accounts-title">
+        <div class="panel-head"><h2 id="accounts-title">Registered accounts</h2><span class="subhead">Profile data is protected by Supabase row-level security.</span></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th scope="col">Name</th><th scope="col">Role</th><th scope="col">Joined</th></tr></thead>
+            <tbody id="accounts-body"></tbody>
+          </table>
+          <p class="empty" id="empty-state" hidden>No account profiles have been created yet.</p>
+        </div>
+      </section>
+    </div>
   </main>
   <script type="module">
     import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
     import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from './js/supabase-config.js';
+
     const status = document.getElementById('status');
+    const welcome = document.getElementById('welcome');
+    const dashboard = document.getElementById('dashboard');
+    const actions = document.getElementById('admin-actions');
+    let supabase;
+
+    function setStatus(message, isError = false) {
+      status.textContent = message;
+      status.classList.toggle('error', isError);
+      status.hidden = false;
+    }
+
+    async function loadAccounts() {
+      const button = document.getElementById('refresh-users');
+      button.disabled = true;
+      setStatus('Loading account list…');
+      const { data, error } = await supabase.from('profiles')
+        .select('id, display_name, role, created_at').order('created_at', { ascending: false });
+      button.disabled = false;
+      if (error) return setStatus(`Could not load accounts: ${error.message}`, true);
+
+      const profiles = data || [];
+      document.getElementById('total-count').textContent = profiles.length;
+      document.getElementById('user-count').textContent = profiles.filter(p => p.role === 'user').length;
+      document.getElementById('admin-count').textContent = profiles.filter(p => p.role === 'admin').length;
+      const tbody = document.getElementById('accounts-body');
+      tbody.replaceChildren();
+      for (const profile of profiles) {
+        const row = document.createElement('tr');
+        const name = document.createElement('td');
+        name.textContent = profile.display_name || 'Unnamed account';
+        const roleCell = document.createElement('td');
+        const badge = document.createElement('span');
+        badge.className = `role${profile.role === 'admin' ? ' admin' : ''}`;
+        badge.textContent = profile.role;
+        roleCell.append(badge);
+        const joined = document.createElement('td');
+        joined.textContent = new Date(profile.created_at).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+        row.append(name, roleCell, joined);
+        tbody.append(row);
+      }
+      document.getElementById('empty-state').hidden = profiles.length > 0;
+      status.hidden = true;
+    }
+
     if (!SUPABASE_URL || !SUPABASE_PUBLISHABLE_KEY) {
-      status.textContent = 'Supabase is not configured. Set the project URL and publishable key in js/supabase-config.js.';
+      setStatus('Supabase is not configured. Set the project URL and publishable key in js/supabase-config.js.', true);
     } else {
-      const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!user) {
+      supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+      const { data: { user }, error: authError } = await supabase.auth.getUser();
+      if (authError || !user) {
         window.location.replace('login.html');
       } else {
         const { data: profile, error } = await supabase.from('profiles').select('role').eq('id', user.id).single();
         if (error || profile?.role !== 'admin') {
-          status.textContent = 'Administrator access is required for this page.';
+          setStatus('Administrator access is required. Returning to the home page…', true);
           window.setTimeout(() => window.location.replace('index.html'), 1800);
         } else {
-          status.hidden = true;
-          document.getElementById('admin-content').hidden = false;
-          document.getElementById('admin-email').textContent = user.email || 'account';
+          welcome.textContent = `Signed in as ${user.email || 'administrator'}.`;
+          dashboard.hidden = false;
+          actions.hidden = false;
+          await loadAccounts();
+          document.getElementById('refresh-users').addEventListener('click', loadAccounts);
           document.getElementById('sign-out').addEventListener('click', async () => {
             await supabase.auth.signOut();
             window.location.replace('login.html');

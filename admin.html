@@ -14,7 +14,9 @@
     nav { display: flex; flex-wrap: wrap; gap: 6px; }
     nav a { padding: 9px 11px; color: #713342; border-radius: 6px; font-size: 14px; font-weight: 700; text-decoration: none; }
     nav a:hover { background: #fff0f2; }
-    .actions { display: flex; gap: 10px; }
+    .actions { display: flex; gap: 10px; align-items: center; }
+    .actions .button { display:inline-block; padding:10px 14px; color:#fff; background:var(--rose); border-radius:7px; font-size:14px; font-weight:700; text-decoration:none; }
+    .actions .button:hover { background:#96384e; }
     button { min-height: 40px; padding: 9px 14px; color: #fff; background: var(--rose); border: 0; border-radius: 7px; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
     button:hover { background: #96384e; }
     button:disabled { opacity: .6; cursor: wait; }
@@ -72,6 +74,7 @@
       <a href="index.html">Home</a><a href="contactus.html">Contact</a><a href="aboutus.html">About us</a><a href="products.html">Products</a><a href="login.html">Login</a><a href="SHOPPING_CART.html">Cart</a>
     </nav>
     <div class="actions" id="admin-actions" hidden>
+      <a class="button" href="admin-orders.html">Manage all orders</a>
       <button class="secondary" type="button" id="refresh-users">Refresh</button>
       <button type="button" id="sign-out">Sign out</button>
     </div>

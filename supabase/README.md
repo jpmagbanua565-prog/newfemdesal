@@ -26,6 +26,8 @@ Run this only as a trusted project owner. Never add an admin role selector to pu
 
 ## Connected project
 
-Project ref: `wsosnyznibucayfxufkk` (Singapore region). The profiles-and-roles migration has been applied and verified. The public project URL and publishable key are set in `js/supabase-config.js`; that key is intended for browser use and is protected by database RLS. Email/password signups are enabled with email confirmation required. Supabase Auth's site URL and redirect allow-list are configured for the deployed GitHub Pages site (`https://jpmagbanua565-prog.github.io/newfemdesal`) as well as local/preview development.
+Project ref: `wsosnyznibucayfxufkk` (Singapore region). The profiles-and-roles migration has been applied and verified. The public project URL and publishable key are set in `js/supabase-config.js`; that key is intended for browser use and is protected by database RLS. Email/password signups are enabled with email confirmation required. Supabase Auth's site URL is configured as the deployed products page (`https://jpmagbanua565-prog.github.io/newfemdesal/products.html`), with the deployed site's callback paths plus local/preview development in the redirect allow-list.
+
+After sign-in, administrators go to `admin.html`; customers go to `user.html`. Each destination checks the authenticated profile role and uses the profile RLS policies.
 
 No admin account has been promoted yet. Create and confirm the intended account first, then run the admin-promotion SQL above using that account's email. Do not promote an unknown or unverified address.

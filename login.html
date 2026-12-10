@@ -174,8 +174,7 @@
             showNotice('Signed in with administrator access.');
             window.location.assign('admin.html');
           } else {
-            showNotice('Signed in successfully.');
-            submit.textContent = 'Signed in';
+            window.location.assign('user.html');
           }
         }
       } catch (error) {

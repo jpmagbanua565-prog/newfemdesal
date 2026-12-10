@@ -34,6 +34,6 @@ After sign-in, administrators go to `admin.html`; customers go to `user.html`. E
 
 The orders migration adds `orders` and `order_items`, with row-level security so a customer can only read their own orders while admins can read all orders. `products.html` submits delivery name, phone, address, and cart lines through the `place_order` RPC. The database validates catalog item names and prices and starts each order with `pending` status. In the admin dashboard, filter pending/preparing work or the ready-to-dispatch queue, inspect delivery details and line items, and move the status through preparing, ready, out for delivery, delivered, or cancelled. Customers can see their own order status in `user.html`.
 
-The queue is empty until a signed-in customer submits an order from the products page.
+The queue is empty until a signed-in customer submits an order from the products page. New orders are immediately stored against that user's profile; the admin queue refreshes automatically and the customer sees the same submitted order in both `user.html` and `SHOPPING_CART.html`.
 
 No admin account has been promoted yet. Create and confirm the intended account first, then run the admin-promotion SQL above using that account's email. Do not promote an unknown or unverified address.

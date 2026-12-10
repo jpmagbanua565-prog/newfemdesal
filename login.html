@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffe4e1">
+  <title>FEMDESAL — Sign in</title>
+  <style>
+    :root { color-scheme: light; --rose: #b5475e; --ink: #39232a; --muted: #76666a; --pink: #ffe4e1; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; padding: 24px; background: var(--pink); color: var(--ink); font-family: Arial, sans-serif; }
+    header { position: relative; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 16px 24px; flex-wrap: wrap; padding: 16px 24px; background: #fff; border-radius: 10px; box-shadow: 0 4px 14px rgba(74,39,44,.1); }
+    .brand { color: var(--rose); font-size: 24px; font-weight: 900; letter-spacing: 1px; text-decoration: none; white-space: nowrap; }
+    nav { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px; }
+    nav a { display: inline-block; padding: 9px 12px; color: #713342; border-radius: 6px; font-size: 15px; font-weight: 700; text-decoration: none; transition: .2s ease; }
+    nav a:hover, nav a:focus-visible { color: #9d344d; background: #fff0f2; }
+    nav a.active { color: #fff; background: var(--rose); }
+    .header-btn { padding: 11px 16px; color: #fff; background: var(--rose); border-radius: 6px; font-size: 14px; font-weight: 700; text-decoration: none; white-space: nowrap; }
+    .header-btn:hover { background: #96384e; }
+    main { display: grid; place-items: center; min-height: calc(100vh - 125px); padding: 48px 16px; }
+    .login-card { width: min(100%, 460px); padding: clamp(28px, 6vw, 48px); background: #fffafa; border: 1px solid rgba(181,71,94,.12); border-radius: 18px; box-shadow: 0 18px 50px rgba(94,43,54,.13); }
+    .eyebrow { margin: 0 0 10px; color: var(--rose); font-size: 12px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; }
+    h1 { margin: 0 0 10px; font-family: Georgia, serif; font-size: clamp(32px, 7vw, 42px); }
+    .intro { margin: 0 0 28px; color: var(--muted); line-height: 1.6; }
+    form { display: grid; gap: 18px; }
+    label { display: block; margin-bottom: 8px; font-size: 14px; font-weight: 700; }
+    input[type="email"], input[type="password"] { width: 100%; min-height: 48px; padding: 12px 14px; color: var(--ink); background: #fff; border: 1px solid #e4cdd2; border-radius: 8px; font: inherit; }
+    input:focus { outline: 3px solid rgba(181,71,94,.18); border-color: var(--rose); }
+    .form-options { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 13px; }
+    .remember { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); }
+    .remember input { accent-color: var(--rose); }
+    a { color: var(--rose); }
+    .forgot { font-weight: 700; text-decoration: none; }
+    .forgot:hover, .signup a:hover { text-decoration: underline; }
+    button { min-height: 50px; margin-top: 2px; color: white; background: var(--rose); border: 0; border-radius: 8px; font: inherit; font-weight: 800; cursor: pointer; transition: background .2s ease, transform .2s ease; }
+    button:hover { background: #96384e; transform: translateY(-1px); }
+    .signup { margin: 24px 0 0; color: var(--muted); text-align: center; font-size: 14px; }
+    .signup a { font-weight: 700; text-decoration: none; }
+    .notice { display: none; margin: 18px 0 0; padding: 12px; color: #713342; background: #fff0f2; border-radius: 8px; font-size: 13px; line-height: 1.5; }
+    .notice.visible { display: block; }
+    .notice.error { color: #8a2434; background: #ffe8eb; }
+    .mode-toggle { margin: 18px 0 0; color: var(--muted); text-align: center; font-size: 14px; }
+    .mode-toggle button { min-height: 0; margin: 0; padding: 0; color: var(--rose); background: transparent; font: inherit; font-weight: 700; text-decoration: underline; }
+    .mode-toggle button:hover { color: #96384e; background: transparent; transform: none; }
+    @media (max-width: 760px) {
+      body { padding: 12px; }
+      header { justify-content: center; padding: 16px; gap: 10px; }
+      .brand { width: 100%; text-align: center; }
+      nav { width: 100%; gap: 4px; }
+      nav a { padding: 8px 9px; font-size: 14px; }
+      .header-btn { margin-top: 2px; }
+      main { min-height: calc(100vh - 170px); padding: 32px 0; }
+      .form-options { align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <a class="brand" href="index.html">FEMDESAL</a>
+    <nav aria-label="Main navigation">
+      <a href="index.html">Home</a>
+      <a href="contactus.html">Contact</a>
+      <a href="aboutus.html">About us</a>
+      <a href="products.html">Products</a>
+      <a class="active" aria-current="page" href="login.html">Login</a>
+      <a href="SHOPPING_CART.html">Cart</a>
+    </nav>
+    <a class="header-btn" href="products.html">Shop now &rarr;</a>
+  </header>
+  <main>
+    <section class="login-card" aria-labelledby="login-title">
+      <p class="eyebrow">Welcome back</p>
+      <h1 id="login-title">Sign in</h1>
+      <p class="intro">Good bread and good mornings are waiting. Sign in to continue to your FEMDESAL account.</p>
+      <form id="login-form">
+        <div id="name-field" hidden>
+          <label for="display-name">Name</label>
+          <input id="display-name" name="display_name" type="text" autocomplete="name" placeholder="Your name">
+        </div>
+        <div>
+          <label for="email">Email address</label>
+          <input id="email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required>
+        </div>
+        <div>
+          <label for="password">Password</label>
+          <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" minlength="8" required>
+        </div>
+        <div class="form-options" id="signin-options">
+          <label class="remember"><input type="checkbox" name="remember"> Remember me</label>
+          <button type="button" class="forgot" id="reset-password" style="min-height:0;margin:0;padding:0;color:var(--rose);background:transparent;font-size:13px">Forgot password?</button>
+        </div>
+        <button type="submit" id="submit-button">Sign in</button>
+      </form>
+      <p id="login-notice" class="notice" role="status" aria-live="polite"></p>
+      <p class="mode-toggle" id="mode-toggle">New to FEMDESAL? <button type="button" id="switch-mode">Create an account</button></p>
+      <p class="signup"><a href="products.html">Explore our bakery</a></p>
+    </section>
+  </main>
+  <script type="module">
+    import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+    import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from './js/supabase-config.js';
+
+    const form = document.getElementById('login-form');
+    const notice = document.getElementById('login-notice');
+    const submit = document.getElementById('submit-button');
+    const toggle = document.getElementById('switch-mode');
+    let isSignup = false;
+    let supabase = null;
+
+    function showNotice(message, isError = false) {
+      notice.textContent = message;
+      notice.classList.toggle('error', isError);
+      notice.classList.add('visible');
+    }
+
+    if (SUPABASE_URL && SUPABASE_PUBLISHABLE_KEY) {
+      supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+    } else {
+      showNotice('Supabase is not configured yet. Add the project URL and publishable key in js/supabase-config.js, then apply the database migration.', true);
+    }
+
+    toggle.addEventListener('click', () => {
+      isSignup = !isSignup;
+      document.getElementById('name-field').hidden = !isSignup;
+      document.getElementById('display-name').required = isSignup;
+      document.getElementById('signin-options').hidden = isSignup;
+      document.getElementById('login-title').textContent = isSignup ? 'Create account' : 'Sign in';
+      document.querySelector('.eyebrow').textContent = isSignup ? 'Join the bakery' : 'Welcome back';
+      document.querySelector('.intro').textContent = isSignup
+        ? 'Create your account to get started. New accounts receive the standard customer role.'
+        : 'Good bread and good mornings are waiting. Sign in to continue to your FEMDESAL account.';
+      submit.textContent = isSignup ? 'Create account' : 'Sign in';
+      toggle.textContent = isSignup ? 'Sign in instead' : 'Create an account';
+      document.getElementById('mode-toggle').firstChild.textContent = isSignup ? 'Already have an account? ' : 'New to FEMDESAL? ';
+      notice.classList.remove('visible');
+    });
+
+    document.getElementById('reset-password').addEventListener('click', async () => {
+      if (!supabase) return showNotice('Supabase is not configured yet.', true);
+      const email = document.getElementById('email').value.trim();
+      if (!email) return showNotice('Enter your email address first so we know where to send the reset link.', true);
+      const { error } = await supabase.auth.resetPasswordForEmail(email);
+      showNotice(error ? error.message : 'If an account exists for that email, a password reset link has been sent.');
+    });
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (!supabase) return showNotice('Supabase is not configured yet. Add the project URL and publishable key in js/supabase-config.js.', true);
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+      submit.disabled = true;
+      submit.textContent = isSignup ? 'Creating account…' : 'Signing in…';
+      try {
+        if (isSignup) {
+          const displayName = document.getElementById('display-name').value.trim();
+          const { data, error } = await supabase.auth.signUp({
+            email,
+            password,
+            options: { data: { display_name: displayName }, emailRedirectTo: window.location.origin + '/login.html' }
+          });
+          if (error) throw error;
+          showNotice(data.session
+            ? 'Your account is ready. You can now sign in.'
+            : 'Account created. Check your email to confirm your address, then sign in.');
+          if (data.session) { isSignup = true; toggle.click(); }
+        } else {
+          const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+          if (error) throw error;
+          const { data: profile, error: profileError } = await supabase
+            .from('profiles').select('role').eq('id', data.user.id).single();
+          if (profileError) throw new Error('Signed in, but could not load your profile. Apply the Supabase migration and try again.');
+          if (profile.role === 'admin') {
+            showNotice('Signed in with administrator access.');
+            window.location.assign('admin.html');
+          } else {
+            showNotice('Signed in successfully.');
+            submit.textContent = 'Signed in';
+          }
+        }
+      } catch (error) {
+        showNotice(error.message || 'Unable to complete sign in. Please try again.', true);
+      } finally {
+        submit.disabled = false;
+        if (submit.textContent.endsWith('…')) submit.textContent = isSignup ? 'Create account' : 'Sign in';
+      }
+    });
+  </script>
+</body>
+</html>

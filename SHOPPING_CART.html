@@ -221,6 +221,86 @@
       header nav { flex-wrap: wrap; gap: 16px; }
     }
     /* ===== end shared navigation ===== */
+  
+    /* Consistent, responsive site navigation */
+    header {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px 24px;
+      flex-wrap: wrap;
+      padding: 16px 24px;
+      background: #fff;
+      border-radius: 10px;
+      box-shadow: 0 4px 14px rgba(74, 39, 44, .10);
+      margin-bottom: 20px;
+    }
+    header .brand {
+      color: #b5475e;
+      font-size: 24px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    header nav {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      box-shadow: none;
+    }
+    header nav a {
+      display: inline-block;
+      padding: 9px 12px;
+      color: #713342;
+      background: transparent;
+      border-radius: 6px;
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.2;
+      letter-spacing: 0;
+      text-decoration: none;
+      transition: color .2s ease, background-color .2s ease;
+    }
+    header nav a:hover, header nav a:focus-visible {
+      color: #9d344d;
+      background: #fff0f2;
+      transform: none;
+      outline: none;
+    }
+    header nav a.active, header nav a[aria-current="page"] {
+      color: #fff;
+      background: #b5475e;
+    }
+    header .header-btn {
+      display: inline-block;
+      padding: 11px 16px;
+      color: #fff;
+      background: #b5475e;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 700;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    header .header-btn:hover, header .header-btn:focus-visible {
+      background: #96384e;
+    }
+    @media (max-width: 760px) {
+      header { justify-content: center; padding: 16px; gap: 10px; }
+      header .brand { width: 100%; text-align: center; }
+      header nav { width: 100%; gap: 4px; }
+      header nav a { padding: 8px 9px; font-size: 14px; }
+      header .header-btn { margin-top: 2px; }
+    }
   </style>
 </head>
 
@@ -229,10 +309,11 @@
     <a class="brand" href="index.html">FEMDESAL</a>
     <nav>
       <a href="index.html">Home</a>
-      <a href="Contactus.html">Contact</a>
+      <a href="contactus.html">Contact</a>
       <a href="aboutus.html">About us</a>
       <a href="products.html">Products</a>
-      <a class="active" href="SHOPPING_CART.html">Cart</a>
+      <a href="login.html">Login</a>
+      <a class="active" aria-current="page" href="SHOPPING_CART.html">Cart</a>
     </nav>
     <a class="header-btn" href="products.html">Shop now &rarr;</a>
   </header>

@@ -24,6 +24,8 @@ where p.id = u.id and lower(u.email) = lower('admin@example.com');
 
 Run this only as a trusted project owner. Never add an admin role selector to public signup; admin assignment is intentionally an owner-only SQL operation.
 
-## Project access status
+## Connected project
 
-The connected Supabase integration reported creating a FEMDESAL project, but then denied access when asked to inspect it, and its project list remained empty. The schema and browser integration are prepared in this repository, but the migration has not been applied and real login is not active until the connected Supabase account can access the project. Check the Supabase account's project and organization permissions, then configure the URL and publishable key above.
+Project ref: `wsosnyznibucayfxufkk` (Singapore region). The profiles-and-roles migration has been applied and verified. The public project URL and publishable key are set in `js/supabase-config.js`; that key is intended for browser use and is protected by database RLS. Email/password signups are enabled with email confirmation required by the current Auth settings. Configure the deployed site's URL and allowed redirect URLs in Supabase Auth before relying on confirmation/reset links outside local development.
+
+No admin account has been promoted yet. Create and confirm the intended account first, then run the admin-promotion SQL above using that account's email. Do not promote an unknown or unverified address.

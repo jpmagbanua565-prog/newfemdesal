@@ -30,4 +30,10 @@ Project ref: `wsosnyznibucayfxufkk` (Singapore region). The profiles-and-roles m
 
 After sign-in, administrators go to `admin.html`; customers go to `user.html`. Each destination checks the authenticated profile role and uses the profile RLS policies.
 
+## Orders and fulfillment
+
+The orders migration adds `orders` and `order_items`, with row-level security so a customer can only read their own orders while admins can read all orders. `products.html` submits delivery name, phone, address, and cart lines through the `place_order` RPC. The database validates catalog item names and prices and starts each order with `pending` status. In the admin dashboard, filter pending/preparing work or the ready-to-dispatch queue, inspect delivery details and line items, and move the status through preparing, ready, out for delivery, delivered, or cancelled. Customers can see their own order status in `user.html`.
+
+The queue is empty until a signed-in customer submits an order from the products page.
+
 No admin account has been promoted yet. Create and confirm the intended account first, then run the admin-promotion SQL above using that account's email. Do not promote an unknown or unverified address.

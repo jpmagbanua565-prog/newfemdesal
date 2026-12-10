@@ -200,6 +200,13 @@
     .checkout-btn:hover {
       background-color: #f7a1b5;
     }
+    .delivery-fields { display: grid; gap: 10px; margin-top: 18px; }
+    .delivery-fields label { display: grid; gap: 5px; color: #5d454a; font-size: 13px; font-weight: 700; }
+    .delivery-fields input, .delivery-fields textarea { width: 100%; padding: 10px; border: 1px solid #e4cdd2; border-radius: 6px; font: inherit; font-size: 14px; }
+    .delivery-fields textarea { min-height: 76px; resize: vertical; }
+    #order-feedback { display: none; margin-top: 12px; padding: 10px; border-radius: 6px; background: #fff0f2; color: #713342; font-size: 13px; line-height: 1.5; }
+    #order-feedback.visible { display: block; }
+    #order-feedback.error { color: #8a2434; background: #ffe8eb; }
     .clear-btn {
       background-color: #fff0f2;
       color: #b5475e;
@@ -656,15 +663,26 @@
         <button onclick="undoRemove()">Undo</button>
       </div>
 
+      <div class="delivery-fields" aria-label="Delivery details">
+        <label for="delivery-name">Name<input id="delivery-name" name="customer_name" autocomplete="name" maxlength="120" required></label>
+        <label for="delivery-phone">Phone<input id="delivery-phone" name="phone" type="tel" autocomplete="tel" maxlength="40" required></label>
+        <label for="delivery-address">Delivery address<textarea id="delivery-address" name="delivery_address" autocomplete="street-address" maxlength="500" required></textarea></label>
+      </div>
+      <p id="order-feedback" role="status" aria-live="polite"></p>
       <button class="clear-btn" onclick="clearAll()">Clear All</button>
-      <button class="checkout-btn" onclick="processCheckout()" style="margin-top: 10px;">Confirm Order</button>
+      <button class="checkout-btn" id="place-order" onclick="processCheckout()" style="margin-top: 10px;">Place Order</button>
     </aside>
   </div>
 
   <footer> ALL RIGHTS RESERVED @FEMDESAL.com </footer>
 
-  <script>
+  <script type="module">
+    import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+    import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from './js/supabase-config.js';
+    const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+    const CART_KEY = 'femdesal_checkout_cart';
     let cart = [];
+    try { cart = JSON.parse(localStorage.getItem(CART_KEY) || '[]'); if (!Array.isArray(cart)) cart = []; } catch { cart = []; }
     let lastRemovedItem = null;
     let lastClearedCart = null;
     let toastTimeout = null;
@@ -740,6 +758,7 @@
     }
 
     function renderCart() {
+      try { localStorage.setItem(CART_KEY, JSON.stringify(cart)); } catch {}
       const cartContainer = document.getElementById("cart-items");
       const grandTotalContainer = document.getElementById("grand-total");
 
@@ -793,17 +812,70 @@
       }, 5000);
     }
 
-    function processCheckout() {
+    function showOrderFeedback(message, isError = false) {
+      const feedback = document.getElementById('order-feedback');
+      feedback.textContent = message;
+      feedback.classList.toggle('error', isError);
+      feedback.classList.add('visible');
+    }
+
+    async function processCheckout() {
       if (cart.length === 0) {
-        alert("Your order is empty. Please add products first!");
+        showOrderFeedback('Your order is empty. Add a product before placing an order.', true);
         return;
       }
-
-      alert("Order placed successfully! Thank you for purchasing from FEMDESAL.");
-      cart = [];
-      document.getElementById("undo-toast").style.display = "none";
-      renderCart();
+      const name = document.getElementById('delivery-name').value.trim();
+      const phone = document.getElementById('delivery-phone').value.trim();
+      const address = document.getElementById('delivery-address').value.trim();
+      if (!name || !phone || !address) {
+        showOrderFeedback('Enter your name, phone number, and delivery address.', true);
+        return;
+      }
+      const { data: { user }, error: authError } = await supabase.auth.getUser();
+      if (authError || !user) {
+        showOrderFeedback('Please sign in first. Your cart will be saved on this browser.', true);
+        window.setTimeout(() => window.location.assign('login.html'), 900);
+        return;
+      }
+      const button = document.getElementById('place-order');
+      button.disabled = true;
+      button.textContent = 'Placing order…';
+      try {
+        const { data, error } = await supabase.rpc('place_order', {
+          p_items: cart.map(item => ({ name: item.name, quantity: item.quantity })),
+          p_customer_name: name,
+          p_phone: phone,
+          p_delivery_address: address
+        });
+        if (error) throw error;
+        cart = [];
+        localStorage.removeItem(CART_KEY);
+        document.getElementById('undo-toast').style.display = 'none';
+        renderCart();
+        showOrderFeedback(`Order ${String(data).slice(0, 8)} placed. Status: pending. Sign in to your account to follow it.`);
+      } catch (error) {
+        showOrderFeedback(error.message || 'We could not place your order. Please try again.', true);
+      } finally {
+        button.disabled = false;
+        button.textContent = 'Place Order';
+      }
     }
+
+    window.changeQty = changeQty;
+    window.addToCart = addToCart;
+    window.updateCartItemQty = updateCartItemQty;
+    window.removeFromCart = removeFromCart;
+    window.undoRemove = undoRemove;
+    window.clearAll = clearAll;
+    window.processCheckout = processCheckout;
+
+    supabase.auth.getUser().then(({ data: { user } }) => {
+      if (user) {
+        const nameField = document.getElementById('delivery-name');
+        if (!nameField.value) nameField.value = user.user_metadata?.display_name || '';
+      }
+    });
+    renderCart();
   </script>
 
 </body>

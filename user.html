@@ -30,6 +30,13 @@
     .links { display:flex; flex-wrap:wrap; gap:12px; margin-top:22px; }
     .notice { padding:14px 16px; color:#713342; background:#fff0f2; border-radius:9px; line-height:1.5; }
     .notice.error { color:#8a2434; background:#ffe8eb; }
+    .orders-history { margin-top:32px; padding-top:24px; border-top:1px solid #f0dfe2; }
+    .orders-history h2 { margin:0; font-size:20px; }
+    .table-scroll { overflow-x:auto; }
+    table { width:100%; min-width:620px; border-collapse:collapse; text-align:left; }
+    th, td { padding:12px 10px; border-bottom:1px solid #f3e7e9; font-size:13px; }
+    th { color:var(--muted); font-size:11px; letter-spacing:.6px; text-transform:uppercase; }
+    .status-pill { display:inline-block; padding:5px 9px; color:#713342; background:#fff0f2; border-radius:999px; font-size:12px; font-weight:800; text-transform:capitalize; white-space:nowrap; }
     [hidden] { display:none !important; }
     @media (max-width:760px) { body{padding:12px} header{justify-content:center;padding:16px} .brand{width:100%;text-align:center} main{margin:28px auto} .account-grid{grid-template-columns:1fr} }
   </style>
@@ -61,6 +68,17 @@
         <a class="button secondary" href="SHOPPING_CART.html">View cart</a>
         <button type="button" id="sign-out">Sign out</button>
       </div>
+      <section class="orders-history" aria-labelledby="orders-heading">
+        <h2 id="orders-heading">Your recent orders</h2>
+        <p class="subhead">Track order progress and delivery status here.</p>
+        <div id="orders-status" class="notice" hidden></div>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th scope="col">Order</th><th scope="col">Date</th><th scope="col">Items</th><th scope="col">Total</th><th scope="col">Status</th></tr></thead>
+            <tbody id="orders-body"></tbody>
+          </table>
+        </div>
+      </section>
     </section>
   </main>
   <script type="module">
@@ -95,6 +113,51 @@
             await supabase.auth.signOut();
             window.location.replace('login.html');
           });
+
+          const ordersStatus = document.getElementById('orders-status');
+          const { data: orders, error: ordersError } = await supabase.from('orders')
+            .select('id, status, total, created_at').order('created_at', { ascending: false }).limit(50);
+          const tbody = document.getElementById('orders-body');
+          if (ordersError) {
+            ordersStatus.textContent = `Unable to load orders: ${ordersError.message}`;
+            ordersStatus.classList.add('error');
+            ordersStatus.hidden = false;
+          } else if (!orders?.length) {
+            ordersStatus.textContent = 'No orders yet. Place an order from the Products page and it will appear here.';
+            ordersStatus.hidden = false;
+          } else {
+            const ids = orders.map(order => order.id);
+            const { data: items, error: itemsError } = await supabase.from('order_items')
+              .select('order_id, product_name, quantity').in('order_id', ids);
+            if (itemsError) {
+              ordersStatus.textContent = `Unable to load order items: ${itemsError.message}`;
+              ordersStatus.classList.add('error');
+              ordersStatus.hidden = false;
+            }
+            const itemsByOrder = new Map();
+            for (const item of items || []) {
+              if (!itemsByOrder.has(item.order_id)) itemsByOrder.set(item.order_id, []);
+              itemsByOrder.get(item.order_id).push(item);
+            }
+            for (const order of orders) {
+              const row = document.createElement('tr');
+              const idCell = document.createElement('td');
+              idCell.textContent = `#${order.id.slice(0, 8).toUpperCase()}`;
+              const dateCell = document.createElement('td');
+              dateCell.textContent = new Date(order.created_at).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+              const itemsCell = document.createElement('td');
+              itemsCell.textContent = (itemsByOrder.get(order.id) || []).map(item => `${item.product_name} × ${item.quantity}`).join(', ') || 'Order items unavailable';
+              const totalCell = document.createElement('td');
+              totalCell.textContent = `₱${Number(order.total).toFixed(2)}`;
+              const statusCell = document.createElement('td');
+              const badge = document.createElement('span');
+              badge.className = 'status-pill';
+              badge.textContent = order.status.replaceAll('_', ' ');
+              statusCell.append(badge);
+              row.append(idCell, dateCell, itemsCell, totalCell, statusCell);
+              tbody.append(row);
+            }
+          }
         }
       }
     }

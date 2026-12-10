@@ -204,6 +204,7 @@
           await loadOrders();
           document.getElementById('filter').addEventListener('change',render);
           document.getElementById('refresh').addEventListener('click',loadOrders);
+          window.setInterval(loadOrders, 30000);
           document.getElementById('sign-out').addEventListener('click',async()=>{await supabase.auth.signOut();window.location.replace('login.html');});
         }
       }

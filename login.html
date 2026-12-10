@@ -139,7 +139,8 @@
       if (!supabase) return showNotice('Supabase is not configured yet.', true);
       const email = document.getElementById('email').value.trim();
       if (!email) return showNotice('Enter your email address first so we know where to send the reset link.', true);
-      const { error } = await supabase.auth.resetPasswordForEmail(email);
+      const redirectTo = new URL('./login.html', window.location.href).href;
+      const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo });
       showNotice(error ? error.message : 'If an account exists for that email, a password reset link has been sent.');
     });
 
@@ -156,7 +157,7 @@
           const { data, error } = await supabase.auth.signUp({
             email,
             password,
-            options: { data: { display_name: displayName }, emailRedirectTo: window.location.origin + '/login.html' }
+            options: { data: { display_name: displayName }, emailRedirectTo: new URL('./login.html', window.location.href).href }
           });
           if (error) throw error;
           showNotice(data.session

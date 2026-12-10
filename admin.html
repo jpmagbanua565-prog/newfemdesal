@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FEMDESAL — Admin</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; padding: 24px; background: #ffe4e1; color: #39232a; font-family: Arial, sans-serif; }
+    header { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:16px; padding:16px 24px; background:#fff; border-radius:10px; box-shadow:0 4px 14px #4a27241a; }
+    .brand { color:#b5475e; font-size:24px; font-weight:900; letter-spacing:1px; text-decoration:none; }
+    nav { display:flex; flex-wrap:wrap; gap:8px; }
+    nav a { padding:9px 12px; color:#713342; border-radius:6px; font-size:15px; font-weight:700; text-decoration:none; }
+    nav a:hover { background:#fff0f2; }
+    main { width:min(760px,100%); margin:48px auto; padding:clamp(24px,5vw,42px); background:#fffafa; border-radius:16px; box-shadow:0 18px 50px #5e2b3621; }
+    h1 { margin:0 0 12px; font-family:Georgia,serif; font-size:36px; }
+    p { line-height:1.6; color:#76666a; }
+    .status { padding:14px 16px; background:#fff0f2; border-radius:8px; color:#713342; }
+    button { padding:11px 16px; color:#fff; background:#b5475e; border:0; border-radius:7px; font-size:15px; font-weight:700; cursor:pointer; }
+    button:hover { background:#96384e; }
+    [hidden] { display:none !important; }
+  </style>
+</head>
+<body>
+  <header>
+    <a class="brand" href="index.html">FEMDESAL</a>
+    <nav aria-label="Main navigation">
+      <a href="index.html">Home</a><a href="contactus.html">Contact</a><a href="aboutus.html">About us</a><a href="products.html">Products</a><a href="login.html">Login</a><a href="SHOPPING_CART.html">Cart</a>
+    </nav>
+  </header>
+  <main>
+    <h1>Admin dashboard</h1>
+    <p class="status" id="status" role="status" aria-live="polite">Checking your administrator access…</p>
+    <section id="admin-content" hidden>
+      <p>You are signed in as <strong id="admin-email"></strong> with the administrator role.</p>
+      <p>This starter dashboard is ready for protected bakery-management features. Authorization is verified against the Supabase profile table; row-level security remains enforced by the database.</p>
+      <button type="button" id="sign-out">Sign out</button>
+    </section>
+  </main>
+  <script type="module">
+    import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+    import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from './js/supabase-config.js';
+    const status = document.getElementById('status');
+    if (!SUPABASE_URL || !SUPABASE_PUBLISHABLE_KEY) {
+      status.textContent = 'Supabase is not configured. Set the project URL and publishable key in js/supabase-config.js.';
+    } else {
+      const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) {
+        window.location.replace('login.html');
+      } else {
+        const { data: profile, error } = await supabase.from('profiles').select('role').eq('id', user.id).single();
+        if (error || profile?.role !== 'admin') {
+          status.textContent = 'Administrator access is required for this page.';
+          window.setTimeout(() => window.location.replace('index.html'), 1800);
+        } else {
+          status.hidden = true;
+          document.getElementById('admin-content').hidden = false;
+          document.getElementById('admin-email').textContent = user.email || 'account';
+          document.getElementById('sign-out').addEventListener('click', async () => {
+            await supabase.auth.signOut();
+            window.location.replace('login.html');
+          });
+        }
+      }
+    }
+  </script>
+</body>
+</html>

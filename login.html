@@ -38,6 +38,10 @@
     .signup a { font-weight: 700; text-decoration: none; }
     .notice { display: none; margin: 18px 0 0; padding: 12px; color: #713342; background: #fff0f2; border-radius: 8px; font-size: 13px; line-height: 1.5; }
     .notice.visible { display: block; }
+    .notice.error { color: #8a2434; background: #ffe8eb; }
+    .mode-toggle { margin: 18px 0 0; color: var(--muted); text-align: center; font-size: 14px; }
+    .mode-toggle button { min-height: 0; margin: 0; padding: 0; color: var(--rose); background: transparent; font: inherit; font-weight: 700; text-decoration: underline; }
+    .mode-toggle button:hover { color: #96384e; background: transparent; transform: none; }
     @media (max-width: 760px) {
       body { padding: 12px; }
       header { justify-content: center; padding: 16px; gap: 10px; }
@@ -69,28 +73,116 @@
       <h1 id="login-title">Sign in</h1>
       <p class="intro">Good bread and good mornings are waiting. Sign in to continue to your FEMDESAL account.</p>
       <form id="login-form">
+        <div id="name-field" hidden>
+          <label for="display-name">Name</label>
+          <input id="display-name" name="display_name" type="text" autocomplete="name" placeholder="Your name">
+        </div>
         <div>
           <label for="email">Email address</label>
           <input id="email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required>
         </div>
         <div>
           <label for="password">Password</label>
-          <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required>
+          <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" minlength="8" required>
         </div>
-        <div class="form-options">
+        <div class="form-options" id="signin-options">
           <label class="remember"><input type="checkbox" name="remember"> Remember me</label>
-          <a class="forgot" href="mailto:hello@femdesal.com?subject=Password%20reset">Forgot password?</a>
+          <button type="button" class="forgot" id="reset-password" style="min-height:0;margin:0;padding:0;color:var(--rose);background:transparent;font-size:13px">Forgot password?</button>
         </div>
-        <button type="submit">Sign in</button>
+        <button type="submit" id="submit-button">Sign in</button>
       </form>
-      <p id="login-notice" class="notice" role="status">This sign-in form is a front-end demo. Account authentication has not been connected yet.</p>
-      <p class="signup">New to FEMDESAL? <a href="products.html">Explore our bakery</a></p>
+      <p id="login-notice" class="notice" role="status" aria-live="polite"></p>
+      <p class="mode-toggle" id="mode-toggle">New to FEMDESAL? <button type="button" id="switch-mode">Create an account</button></p>
+      <p class="signup"><a href="products.html">Explore our bakery</a></p>
     </section>
   </main>
-  <script>
-    document.getElementById('login-form').addEventListener('submit', function (event) {
+  <script type="module">
+    import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+    import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from './js/supabase-config.js';
+
+    const form = document.getElementById('login-form');
+    const notice = document.getElementById('login-notice');
+    const submit = document.getElementById('submit-button');
+    const toggle = document.getElementById('switch-mode');
+    let isSignup = false;
+    let supabase = null;
+
+    function showNotice(message, isError = false) {
+      notice.textContent = message;
+      notice.classList.toggle('error', isError);
+      notice.classList.add('visible');
+    }
+
+    if (SUPABASE_URL && SUPABASE_PUBLISHABLE_KEY) {
+      supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+    } else {
+      showNotice('Supabase is not configured yet. Add the project URL and publishable key in js/supabase-config.js, then apply the database migration.', true);
+    }
+
+    toggle.addEventListener('click', () => {
+      isSignup = !isSignup;
+      document.getElementById('name-field').hidden = !isSignup;
+      document.getElementById('display-name').required = isSignup;
+      document.getElementById('signin-options').hidden = isSignup;
+      document.getElementById('login-title').textContent = isSignup ? 'Create account' : 'Sign in';
+      document.querySelector('.eyebrow').textContent = isSignup ? 'Join the bakery' : 'Welcome back';
+      document.querySelector('.intro').textContent = isSignup
+        ? 'Create your account to get started. New accounts receive the standard customer role.'
+        : 'Good bread and good mornings are waiting. Sign in to continue to your FEMDESAL account.';
+      submit.textContent = isSignup ? 'Create account' : 'Sign in';
+      toggle.textContent = isSignup ? 'Sign in instead' : 'Create an account';
+      document.getElementById('mode-toggle').firstChild.textContent = isSignup ? 'Already have an account? ' : 'New to FEMDESAL? ';
+      notice.classList.remove('visible');
+    });
+
+    document.getElementById('reset-password').addEventListener('click', async () => {
+      if (!supabase) return showNotice('Supabase is not configured yet.', true);
+      const email = document.getElementById('email').value.trim();
+      if (!email) return showNotice('Enter your email address first so we know where to send the reset link.', true);
+      const { error } = await supabase.auth.resetPasswordForEmail(email);
+      showNotice(error ? error.message : 'If an account exists for that email, a password reset link has been sent.');
+    });
+
+    form.addEventListener('submit', async (event) => {
       event.preventDefault();
-      document.getElementById('login-notice').classList.add('visible');
+      if (!supabase) return showNotice('Supabase is not configured yet. Add the project URL and publishable key in js/supabase-config.js.', true);
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+      submit.disabled = true;
+      submit.textContent = isSignup ? 'Creating account…' : 'Signing in…';
+      try {
+        if (isSignup) {
+          const displayName = document.getElementById('display-name').value.trim();
+          const { data, error } = await supabase.auth.signUp({
+            email,
+            password,
+            options: { data: { display_name: displayName }, emailRedirectTo: window.location.origin + '/login.html' }
+          });
+          if (error) throw error;
+          showNotice(data.session
+            ? 'Your account is ready. You can now sign in.'
+            : 'Account created. Check your email to confirm your address, then sign in.');
+          if (data.session) { isSignup = true; toggle.click(); }
+        } else {
+          const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+          if (error) throw error;
+          const { data: profile, error: profileError } = await supabase
+            .from('profiles').select('role').eq('id', data.user.id).single();
+          if (profileError) throw new Error('Signed in, but could not load your profile. Apply the Supabase migration and try again.');
+          if (profile.role === 'admin') {
+            showNotice('Signed in with administrator access.');
+            window.location.assign('admin.html');
+          } else {
+            showNotice('Signed in successfully.');
+            submit.textContent = 'Signed in';
+          }
+        }
+      } catch (error) {
+        showNotice(error.message || 'Unable to complete sign in. Please try again.', true);
+      } finally {
+        submit.disabled = false;
+        if (submit.textContent.endsWith('…')) submit.textContent = isSignup ? 'Create account' : 'Sign in';
+      }
     });
   </script>
 </body>

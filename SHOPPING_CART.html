@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title> FEMDESAL - Cart </title>
+  
+  <style>
+    body {
+      background-color: #ffe4e1; 
+      font-family: Arial, sans-serif; 
+      margin: 20px;
+    }
+
+
+
+
+
+    
+
+    table.cart-table {
+      width: 100%;
+      border-collapse: collapse;
+      background-color: #fff;     
+      border-radius: 8px;
+      overflow: hidden;           
+    }
+
+    th, td {
+      padding: 15px;
+      border-bottom: 1px solid #f2d1d7; 
+    }
+
+    th {
+      background-color: #f7a1b5;  
+      color: white;
+    }
+
+    .total-row {
+      font-weight: bold;
+      background-color: #fff0f2;
+    }
+
+    /* Buttons */
+    .btn {
+      border: none;
+      border-radius: 6px;
+      padding: 8px 16px;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .btn-delete {
+      background-color: #fff;
+      color: #b5475e;
+      border: 2px solid #b5475e;
+    }
+
+    .btn-delete:hover {
+      background-color: #b5475e;
+      color: #fff;
+    }
+
+    .btn-confirm {
+      background-color: #b5475e;
+      color: #fff;
+      padding: 12px 28px;
+      font-size: 17px;
+      margin-top: 15px;
+    }
+
+    .btn-confirm:hover {
+      background-color: #f7a1b5;
+    }
+
+    .btn-cancel {
+      background-color: #eee;
+      color: #555;
+    }
+
+    .notice {
+      margin-top: 15px;
+      padding: 12px 18px;
+      border-radius: 6px;
+      background-color: #fff;
+      border: 2px solid #f2d1d7;
+      font-size: 15px;
+    }
+
+    .notice.locked {
+      border-color: #b5475e;
+      color: #b5475e;
+      font-weight: bold;
+    }
+
+    .empty-msg {
+      text-align: center;
+      color: #777;
+      font-style: italic;
+    }
+
+    /* Confirmation pop-up */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background-color: rgba(0, 0, 0, 0.4);
+      align-items: center;
+      justify-content: center;
+      z-index: 2000;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal {
+      background-color: #fff;
+      border-radius: 8px;
+      padding: 25px 30px;
+      max-width: 420px;
+      text-align: center;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+    }
+
+    .modal h3 {
+      color: #b5475e;
+      margin-top: 0;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    footer {
+      position: fixed;
+      bottom: 20px;
+      left: 20px;
+      background-color: #fff; 
+      padding: 12px 20px;
+      border-radius: 6px;
+      font-size: 14px;
+      color: #777;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+      font-weight: bold;
+      z-index: 1000;
+    }
+
+    /* ===== Shared navigation bar (same on every page) ===== */
+    header {
+      background-color: #fff;
+      padding: 20px 30px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      font-size: 28px;
+      font-weight: bold;
+      letter-spacing: 1px;
+      color: #000;
+      text-decoration: none;
+    }
+    header nav {
+      display: flex;
+      justify-content: center;
+      gap: 24px;
+      /* reset any old boxed-nav styling */
+      max-width: none;
+      margin: 0;
+      padding: 0;
+      border: none;
+      box-shadow: none;
+      background: none;
+    }
+    header nav a {
+      text-decoration: none;
+      color: #b5475e;
+      font-weight: bold;
+      font-size: 20px;
+      padding: 0;
+      background: none;
+      transition: all 0.3s ease;
+    }
+    header nav a:hover {
+      color: #f7a1b5;
+      background: none;
+      transform: translateY(-2px);
+    }
+    header nav a.active { color: #f7a1b5; }
+    .header-btn {
+      background-color: #b5475e;
+      color: #fff;
+      text-decoration: none;
+      font-weight: bold;
+      font-size: 18px;
+      padding: 12px 22px;
+      border-radius: 4px;
+    }
+    .page-title {
+      text-align: center;
+      font-size: 42px;
+      letter-spacing: 1px;
+      margin: 0 0 20px;
+    }
+    @media (max-width: 800px) {
+      header { flex-direction: column; }
+      header nav { flex-wrap: wrap; gap: 16px; }
+    }
+    /* ===== end shared navigation ===== */
+  </style>
+</head>
+
+<body>
+  <header>
+    <a class="brand" href="index.html">FEMDESAL</a>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="Contactus.html">Contact</a>
+      <a href="aboutus.html">About us</a>
+      <a href="products.html">Products</a>
+      <a class="active" href="SHOPPING_CART.html">Cart</a>
+    </nav>
+    <a class="header-btn" href="products.html">Shop now &rarr;</a>
+  </header>
+
+  <h1 class="page-title">YOUR SHOPPING CART</h1>
+
+  <section>
+    <h2> In Cart / Out For Delivery </h2>
+    <h4> List: </h4>
+
+    <table class="cart-table" id="cart-table"> 
+      <tr>
+        <th style="text-align: center;"> Date / Time </th>
+        <th style="text-align: center;"> Product </th> 
+        <th style="text-align: center;"> Price </th>
+        <th style="text-align: center;"> Quantity </th>
+        <th style="text-align: center;" id="action-header"> Action </th>
+      </tr>
+      <tr class="cart-item" data-id="creamy-pandesal" data-price="5" data-qty="3">
+        <td style="text-align: center;"> Oct 16, 2026 - 10:30 AM </td>
+        <td style="text-align: center;"> Creamy pandesal </td>
+        <td style="text-align: center;"> 5 </td>
+        <td style="text-align: center;"> 3 </td>
+        <td style="text-align: center;" class="action-cell">
+          <button class="btn btn-delete">Delete</button>
+        </td>
+      </tr>
+      <tr class="total-row" id="total-row">
+        <td colspan="3" style="text-align: right; padding-right: 30px;"> Total Value: </td>
+        <td style="text-align: center;" id="total-value"> 15 </td>
+        <td></td>
+      </tr>
+    </table>
+
+    <div id="notice" class="notice">
+      Don't want an item? Press <b>Delete</b> to remove it. When your order is correct, press
+      <b>Confirm Order</b> so we can deliver it.
+    </div>
+    <button class="btn btn-confirm" id="confirm-btn">Confirm Order</button>
+  </section>
+    
+  <section>
+    <h2> Delivered </h2>
+    <h4> List: </h4>
+    <table class="cart-table"> 
+      <tr>
+        <th style="text-align: center;"> Date / Time </th>
+        <th style="text-align: center;"> Product </th> 
+        <th style="text-align: center;"> Price </th>
+        <th style="text-align: center;"> Quantity </th>
+      </tr>
+      <tr>
+        <td style="text-align: center;"> Oct 15, 2026 - 02:15 PM </td>
+        <td style="text-align: center;"> Ube pandesal </td>
+        <td style="text-align: center;"> 6 </td>
+        <td style="text-align: center;"> 12 </td>
+      </tr>
+      <tr class="total-row">
+        <td colspan="3" style="text-align: right; padding-right: 30px;"> Total Value: </td>
+        <td style="text-align: center;"> 72 </td>
+      </tr>
+    </table>
+  </section>
+
+  <!-- Confirmation pop-up -->
+  <div class="modal-overlay" id="modal">
+    <div class="modal">
+      <h3 id="modal-title"></h3>
+      <p id="modal-text"></p>
+      <div class="modal-actions">
+        <button class="btn btn-cancel" id="modal-no">Go Back</button>
+        <button class="btn btn-confirm" id="modal-yes" style="margin-top:0;">Yes</button>
+      </div>
+    </div>
+  </div>
+
+  <footer> ALL RIGHTS RESERVED @FEMDESAL.com </footer>
+
+  <script>
+    var STORAGE_KEY = 'femdesal_cart_state';
+    var state = { deleted: [], confirmed: false };
+
+    // Load saved state (wrapped in try/catch in case storage is blocked)
+    try {
+      var saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+      if (saved) state = saved;
+    } catch (e) {}
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    var table = document.getElementById('cart-table');
+    var notice = document.getElementById('notice');
+    var confirmBtn = document.getElementById('confirm-btn');
+    var totalValue = document.getElementById('total-value');
+    var modal = document.getElementById('modal');
+    var pendingAction = null;
+
+    function openModal(title, text, yesLabel, onYes) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-text').textContent = text;
+      document.getElementById('modal-yes').textContent = yesLabel;
+      pendingAction = onYes;
+      modal.classList.add('open');
+    }
+
+    function closeModal() {
+      modal.classList.remove('open');
+      pendingAction = null;
+    }
+
+    document.getElementById('modal-no').addEventListener('click', closeModal);
+    document.getElementById('modal-yes').addEventListener('click', function () {
+      var action = pendingAction;
+      closeModal();
+      if (action) action();
+    });
+
+    function render() {
+      var total = 0;
+      var remaining = 0;
+
+      document.querySelectorAll('.cart-item').forEach(function (row) {
+        if (state.deleted.indexOf(row.dataset.id) !== -1) {
+          row.style.display = 'none';
+          return;
+        }
+        remaining++;
+        total += Number(row.dataset.price) * Number(row.dataset.qty);
+        // Once confirmed, the Delete button is removed so the order can't be cancelled
+        row.querySelector('.action-cell').innerHTML = state.confirmed
+          ? '<span style="color:#b5475e; font-weight:bold;">Locked</span>'
+          : '<button class="btn btn-delete">Delete</button>';
+      });
+
+      totalValue.textContent = total;
+
+      // Empty cart message
+      var emptyRow = document.getElementById('empty-row');
+      if (remaining === 0 && !emptyRow) {
+        emptyRow = table.insertRow(1);
+        emptyRow.id = 'empty-row';
+        emptyRow.innerHTML = '<td colspan="5" class="empty-msg">Your cart is empty.</td>';
+      } else if (remaining > 0 && emptyRow) {
+        emptyRow.remove();
+      }
+
+      if (state.confirmed) {
+        confirmBtn.style.display = 'none';
+        notice.className = 'notice locked';
+        notice.textContent = 'Order confirmed. It is now out for delivery and can no longer be cancelled or denied.';
+      } else {
+        confirmBtn.style.display = remaining > 0 ? 'inline-block' : 'none';
+        notice.className = 'notice';
+        notice.innerHTML = remaining > 0
+          ? "Don't want an item? Press <b>Delete</b> to remove it. When your order is correct, press <b>Confirm Order</b> so we can deliver it."
+          : 'Nothing to deliver. Visit the Products page to order.';
+      }
+    }
+
+    // Delete buttons
+    table.addEventListener('click', function (e) {
+      if (!e.target.classList.contains('btn-delete') || state.confirmed) return;
+      var row = e.target.closest('.cart-item');
+      var name = row.children[1].textContent.trim();
+      openModal('Delete item?', 'Remove "' + name + '" from your order?', 'Yes, delete', function () {
+        state.deleted.push(row.dataset.id);
+        saveState();
+        render();
+      });
+    });
+
+    // Confirm order: final, cannot be undone
+    confirmBtn.addEventListener('click', function () {
+      openModal(
+        'Confirm your order?',
+        'Please make sure your order is correct. Once confirmed, it will be delivered and you can no longer delete, cancel, or deny it.',
+        'Yes, confirm order',
+        function () {
+          state.confirmed = true;
+          saveState();
+          render();
+        }
+      );
+    });
+
+    render();
+  </script>
+</body>
+</html>

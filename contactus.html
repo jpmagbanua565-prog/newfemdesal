@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title> FEMDESAL - Contact Us </title>
+
+  <style>
+    body {
+      background-color: #ffe4e1;
+      font-family: Arial, sans-serif;
+      margin: 20px;
+    }
+
+
+
+
+
+
+    /* Two-column hero: info on the left, form card on the right */
+    .contact-wrap {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 40px;
+      max-width: 1200px;
+      margin: 40px auto 100px;
+      padding: 0 20px;
+      align-items: start;
+    }
+
+    /* Accent panel behind the form card */
+    .contact-wrap::before {
+      content: "";
+      position: absolute;
+      top: -30px;
+      right: -20px;
+      width: 55%;
+      height: calc(100% + 30px);
+      background-color: #b5475e;
+      border-radius: 8px;
+      z-index: 0;
+    }
+
+    .contact-info,
+    .form-card {
+      position: relative;
+      z-index: 1;
+    }
+
+    .contact-info h1 {
+      font-size: 42px;
+      letter-spacing: 1px;
+      margin: 40px 0 40px;
+      text-align: left;
+    }
+
+    .info-card {
+      background-color: #fff;
+      padding: 24px 28px;
+      border-radius: 8px;
+      margin-bottom: 24px;
+    }
+
+    .info-card h3 {
+      margin: 0 0 8px;
+      font-size: 20px;
+    }
+
+    .info-card a {
+      color: #b5475e;
+      font-weight: bold;
+      text-decoration: none;
+    }
+
+    .form-card {
+      background-color: #fff;
+      padding: 30px;
+      border-radius: 8px;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+      text-align: left;
+    }
+
+    .form-card h2 {
+      margin: 0 0 8px;
+      font-size: 24px;
+    }
+
+    .form-card > p {
+      margin: 0 0 20px;
+      color: #777;
+      line-height: 1.5;
+    }
+
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    label {
+      font-weight: bold;
+    }
+
+    input, textarea {
+      width: 100%;
+      padding: 8px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      box-sizing: border-box;
+    }
+
+    .note {
+      font-size: 13px;
+      color: #777;
+      line-height: 1.4;
+    }
+
+    button {
+      align-self: flex-start;
+      padding: 12px 28px;
+      cursor: pointer;
+      background-color: #b5475e;
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+      font-weight: bold;
+      font-size: 16px;
+    }
+
+    footer {
+      position: fixed;
+      bottom: 20px;
+      left: 20px;
+      background-color: #fff;
+      padding: 12px 20px;
+      border-radius: 6px;
+      font-size: 14px;
+      color: #777;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+      font-weight: bold;
+      z-index: 1000;
+    }
+
+    /* Stack on small screens */
+    @media (max-width: 800px) {
+      header { flex-direction: column; }
+      .contact-wrap { grid-template-columns: 1fr; }
+      .contact-wrap::before { display: none; }
+      .row { grid-template-columns: 1fr; }
+    }
+
+    /* ===== Shared navigation bar (same on every page) ===== */
+    header {
+      background-color: #fff;
+      padding: 20px 30px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      font-size: 28px;
+      font-weight: bold;
+      letter-spacing: 1px;
+      color: #000;
+      text-decoration: none;
+    }
+    header nav {
+      display: flex;
+      justify-content: center;
+      gap: 24px;
+      /* reset any old boxed-nav styling */
+      max-width: none;
+      margin: 0;
+      padding: 0;
+      border: none;
+      box-shadow: none;
+      background: none;
+    }
+    header nav a {
+      text-decoration: none;
+      color: #b5475e;
+      font-weight: bold;
+      font-size: 20px;
+      padding: 0;
+      background: none;
+      transition: all 0.3s ease;
+    }
+    header nav a:hover {
+      color: #f7a1b5;
+      background: none;
+      transform: translateY(-2px);
+    }
+    header nav a.active { color: #f7a1b5; }
+    .header-btn {
+      background-color: #b5475e;
+      color: #fff;
+      text-decoration: none;
+      font-weight: bold;
+      font-size: 18px;
+      padding: 12px 22px;
+      border-radius: 4px;
+    }
+    .page-title {
+      text-align: center;
+      font-size: 42px;
+      letter-spacing: 1px;
+      margin: 0 0 20px;
+    }
+    @media (max-width: 800px) {
+      header { flex-direction: column; }
+      header nav { flex-wrap: wrap; gap: 16px; }
+    }
+    /* ===== end shared navigation ===== */
+  </style>
+</head>
+
+<body>
+  <header>
+    <a class="brand" href="index.html">FEMDESAL</a>
+    <nav>
+      <a href="index.html">Home</a>
+      <a class="active" href="Contactus.html">Contact</a>
+      <a href="aboutus.html">About us</a>
+      <a href="products.html">Products</a>
+      <a href="SHOPPING_CART.html">Cart</a>
+    </nav>
+    <a class="header-btn" href="products.html">Shop now &rarr;</a>
+  </header>
+
+  <div class="contact-wrap">
+    <!-- Left column -->
+    <div class="contact-info">
+      <h1> "CONTACT US" </h1>
+
+      <div class="info-card">
+        <h3>Call Us</h3>
+        <a href="tel:+630000000000">+63 000 000 0000 &rarr;</a>
+      </div>
+
+      <div class="info-card">
+        <h3>Visit Our Shop</h3>
+        <a href="products.html">Browse products &rarr;</a>
+      </div>
+
+      <div class="info-card">
+        <h3>Email Us</h3>
+        <a href="mailto:hello@femdesal.com">hello@femdesal.com &rarr;</a>
+      </div>
+    </div>
+
+    <!-- Right column: form card -->
+    <div class="form-card">
+      <h2>Have a question? We can help!</h2>
+      <p>Our friendly team is on hand to help you with any questions you may have.</p>
+
+      <form>
+        <div class="row">
+          <div class="field">
+            <label for="fname">First name:</label>
+            <input type="text" id="fname" name="fname">
+          </div>
+          <div class="field">
+            <label for="lname">Last name:</label>
+            <input type="text" id="lname" name="lname">
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label for="phone">Phone number:</label>
+            <input type="tel" id="phone" name="phone">
+          </div>
+          <div class="field">
+            <label for="email">Email:</label>
+            <input type="email" id="email" name="email">
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="message">Message:</label>
+          <textarea id="message" name="message" rows="5"></textarea>
+        </div>
+
+        <p class="note">FEMDESAL will use your information to reply to your message and share updates. You may unsubscribe at any time.</p>
+
+        <button type="submit">Send &rarr;</button>
+      </form>
+    </div>
+  </div>
+
+  <footer> ALL RIGHTS RESERVED @FEMDESAL.com </footer>
+</body>
+</html>

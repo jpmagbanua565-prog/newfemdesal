@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title> FEMDESAL - Home </title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet">
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      background-color: #ffe4e1;
+      font-family: 'Roboto', Arial, sans-serif;
+      margin: 20px;
+      padding-bottom: 70px; /* room for the fixed footer */
+    }
+
+    /* Whole page card */
+    .page {
+      position: relative;
+      background-color: #fff9f9;
+      border-radius: 0;
+      overflow: hidden;
+      min-height: 620px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+    }
+
+    /* Decorative blobs */
+    .blob-top {
+      position: absolute;
+      top: -10px;
+      left: -60px;
+      width: 560px;
+      height: 190px;
+      background-color: #f2d1d7;
+      border-radius: 0 0 60% 45% / 0 0 100% 80%;
+      z-index: 0;
+    }
+
+    .blob-right {
+      position: absolute;
+      right: -40px;
+      bottom: -60px;
+      width: 560px;
+      height: 520px;
+      background-color: #f2d1d7;
+      border: 4px solid #fff;
+      border-radius: 55% 45% 40% 60% / 55% 50% 50% 45%;
+      z-index: 0;
+    }
+
+    /* Header / navigation (white bar like the design) */
+    header {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 0 40px;
+      min-height: 88px;
+      background-color: #fff;
+      flex-wrap: wrap;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      color: #b5475e;
+    }
+
+    nav {
+      display: flex;
+      align-items: center;
+      gap: 36px;
+    }
+
+    nav a {
+      text-decoration: none;
+      color: #b5475e;
+      font-weight: 500;
+      font-size: 14px;
+      letter-spacing: 1px;
+      transition: all 0.3s ease;
+    }
+
+    nav a:hover {
+      color: #f7a1b5;
+      transform: translateY(-2px);
+    }
+
+    /* Hero: text on the left, picture on the right */
+    .hero-container {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 50px;
+      padding: 40px 60px 50px 60px;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .hero-text {
+      flex: 1;
+      text-align: left;
+    }
+
+    /* Serif eyebrow like "Interior Design" */
+    .eyebrow {
+      font-family: 'Abril Fatface', Georgia, serif;
+      font-size: 24px;
+      color: #555;
+      margin: 0 0 4px 0;
+    }
+
+    /* Heavy bold heading like "Dream House" */
+    .hero-text h2 {
+      font-size: 52px;
+      font-weight: 900;
+      line-height: 1.1;
+      color: #b5475e;
+      margin: 0 0 20px 0;
+    }
+
+    .hero-text p {
+      font-size: 15px;
+      color: #555;
+      line-height: 1.7;
+      max-width: 420px;
+    }
+
+    /* Buttons: square, solid, bold */
+    .buttons {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      margin-top: 24px;
+    }
+
+    .btn-order {
+      background-color: #b5475e;
+      color: #fff;
+      text-decoration: none;
+      font-weight: bold;
+      font-size: 14px;
+      padding: 13px 38px;
+      border-radius: 2px;
+      transition: all 0.3s ease;
+    }
+
+    .btn-order:hover {
+      background-color: #f7a1b5;
+      transform: translateY(-2px);
+    }
+
+    /* Right side: picture in a rounded-corner card */
+    .right-container {
+      flex: 0 0 auto;
+      width: 400px;
+      aspect-ratio: 4 / 5;
+      background-color: #fff9f9;
+      border-radius: 40px;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.08);
+      overflow: hidden;
+      position: relative;
+      z-index: 1;
+    }
+
+    .right-container img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 30%;
+      display: block;
+    }
+
+    /* Small decorations from the design: dots and a diamond */
+    .dots {
+      position: absolute;
+      z-index: 1;
+      width: 80px;
+      height: 50px;
+      background-image: radial-gradient(circle, #b5475e 1.5px, transparent 2px);
+      background-size: 14px 14px;
+    }
+
+    .dots-bottom { bottom: 30px; left: 60px; }
+    .dots-top { top: 110px; right: 60px; }
+
+    .diamond {
+      position: absolute;
+      z-index: 1;
+      bottom: 40px;
+      right: 60px;
+      width: 12px;
+      height: 12px;
+      background-color: #b5475e;
+      transform: rotate(45deg);
+    }
+
+    footer {
+      position: fixed;
+      bottom: 20px;
+      left: 20px;
+      background-color: #fff;
+      padding: 12px 20px;
+      border-radius: 6px;
+      font-size: 14px;
+      color: #777;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+      font-weight: bold;
+      z-index: 1000;
+    }
+
+    /* Mobile / small screens */
+    @media (max-width: 850px) {
+      header { padding: 20px; justify-content: center; }
+      nav { gap: 16px; flex-wrap: wrap; justify-content: center; }
+      .hero-container { flex-direction: column; padding: 20px; }
+      .hero-text h2 { font-size: 38px; }
+      .right-container { width: 100%; max-width: 400px; margin: 0 auto; }
+      .blob-right { width: 320px; height: 300px; }
+      .dots-top { display: none; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="page">
+    <div class="blob-top"></div>
+    <div class="blob-right"></div>
+    <div class="dots dots-top"></div>
+    <div class="dots dots-bottom"></div>
+    <div class="diamond"></div>
+
+    <header>
+      <h1> WELCOME TO FEMDESAL </h1>
+      <nav>
+        <a href="index.html">Home</a>
+        <a href="Contactus.html">Contact</a>
+        <a href="aboutus.html">About us</a>
+        <a href="products.html">Products</a>
+        <a href="SHOPPING_CART.html">Cart</a>
+      </nav>
+    </header>
+
+    <section class="hero-container">
+      <div class="hero-text">
+        <p class="eyebrow"> Indulge in Our </p>
+        <h2> Freshly Baked Pandesal Daily </h2>
+        <p> Experience the softest and most delicious pandesal made with love and premium ingredients. </p>
+
+        <div class="buttons">
+          <a class="btn-order" href="SHOPPING_CART.html">Order Now</a>
+        </div>
+      </div>
+
+      <!-- Pandesal picture on the right side -->
+      <div class="right-container">
+        <img src="pandesal.jpg" alt="Freshly baked pandesal">
+      </div>
+    </section>
+  </div>
+
+  <footer> ALL RIGHTS RESERVED @FEMDESAL.com </footer>
+</body>
+</html>

@@ -41,6 +41,15 @@
     tr:last-child td { border-bottom: 0; }
     .role { display: inline-flex; padding: 5px 9px; color: #713342; background: #fff0f2; border-radius: 999px; font-size: 12px; font-weight: 800; text-transform: capitalize; }
     .role.admin { color: #fff; background: var(--rose); }
+    .order-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin: 24px 0 14px; }
+    .orders-panel { margin-bottom: 24px; }
+    .orders-table { min-width: 1050px; }
+    .orders-table td { vertical-align: top; }
+    .order-detail { min-width: 150px; max-width: 250px; line-height: 1.5; overflow-wrap: anywhere; }
+    .order-lines { min-width: 150px; line-height: 1.6; }
+    .status-select { width: 150px; padding: 8px; border: 1px solid #e4cdd2; border-radius: 6px; background: white; font: inherit; }
+    .status-cell { min-width: 190px; }
+    .filter { padding: 9px 12px; border: 1px solid #e4cdd2; border-radius: 6px; font: inherit; }
     .empty { padding: 28px 22px; color: var(--muted); text-align: center; }
     [hidden] { display: none !important; }
     @media (max-width: 760px) {
@@ -49,7 +58,7 @@
       .brand { width: 100%; text-align: center; }
       nav { justify-content: center; }
       main { margin: 28px auto; }
-      .stats { grid-template-columns: 1fr; gap: 10px; }
+      .stats, .order-stats { grid-template-columns: 1fr; gap: 10px; }
       .stat { padding: 17px 20px; }
       .stat-value { display: inline; float: right; margin: -8px 0 0; font-size: 30px; }
       th, td { padding: 12px 14px; }
@@ -88,6 +97,23 @@
           <p class="empty" id="empty-state" hidden>No account profiles have been created yet.</p>
         </div>
       </section>
+      <section class="order-stats" aria-label="Order fulfillment counts">
+        <article class="stat"><span class="stat-label">Pending orders</span><strong class="stat-value" id="pending-count">0</strong></article>
+        <article class="stat"><span class="stat-label">Ready to dispatch</span><strong class="stat-value" id="ready-count">0</strong></article>
+      </section>
+      <section class="panel orders-panel" aria-labelledby="orders-title">
+        <div class="panel-head">
+          <div><h2 id="orders-title">Orders &amp; fulfillment</h2><span class="subhead">Review pending orders and move ready orders through delivery.</span></div>
+          <label for="order-filter" class="subhead">Show <select class="filter" id="order-filter"><option value="active">Pending &amp; preparing</option><option value="ready">Ready to dispatch</option><option value="out_for_delivery">Out for delivery</option><option value="all">All orders</option><option value="delivered">Delivered</option><option value="cancelled">Cancelled</option></select></label>
+        </div>
+        <div class="table-wrap">
+          <table class="orders-table">
+            <thead><tr><th scope="col">Order</th><th scope="col">Customer</th><th scope="col">Delivery</th><th scope="col">Items</th><th scope="col">Total</th><th scope="col">Status / update</th></tr></thead>
+            <tbody id="orders-body"></tbody>
+          </table>
+          <p class="empty" id="orders-empty" hidden>No orders in this view yet.</p>
+        </div>
+      </section>
     </div>
   </main>
   <script type="module">
@@ -107,14 +133,9 @@
     }
 
     async function loadAccounts() {
-      const button = document.getElementById('refresh-users');
-      button.disabled = true;
-      setStatus('Loading account list…');
       const { data, error } = await supabase.from('profiles')
         .select('id, display_name, role, created_at').order('created_at', { ascending: false });
-      button.disabled = false;
       if (error) return setStatus(`Could not load accounts: ${error.message}`, true);
-
       const profiles = data || [];
       document.getElementById('total-count').textContent = profiles.length;
       document.getElementById('user-count').textContent = profiles.filter(p => p.role === 'user').length;
@@ -136,7 +157,139 @@
         tbody.append(row);
       }
       document.getElementById('empty-state').hidden = profiles.length > 0;
-      status.hidden = true;
+    }
+
+    let cachedOrders = [];
+    const orderStatuses = ['pending', 'preparing', 'ready', 'out_for_delivery', 'delivered', 'cancelled'];
+
+    function appendCell(row, content, className = '') {
+      const cell = document.createElement('td');
+      if (className) cell.className = className;
+      if (content instanceof Node) cell.append(content);
+      else cell.textContent = content;
+      row.append(cell);
+      return cell;
+    }
+
+    function visibleOrders() {
+      const filter = document.getElementById('order-filter').value;
+      if (filter === 'active') return cachedOrders.filter(order => ['pending', 'preparing'].includes(order.status));
+      if (filter === 'all') return cachedOrders;
+      return cachedOrders.filter(order => order.status === filter);
+    }
+
+    function renderOrders() {
+      const tbody = document.getElementById('orders-body');
+      const orders = visibleOrders();
+      tbody.replaceChildren();
+      document.getElementById('pending-count').textContent = cachedOrders.filter(o => o.status === 'pending').length;
+      document.getElementById('ready-count').textContent = cachedOrders.filter(o => o.status === 'ready').length;
+      document.getElementById('orders-empty').hidden = orders.length > 0;
+      for (const order of orders) {
+        const row = document.createElement('tr');
+        const orderDate = new Date(order.created_at).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+        const orderLabel = document.createElement('div');
+        const orderId = document.createElement('strong');
+        orderId.textContent = `#${order.id.slice(0, 8).toUpperCase()}`;
+        const dateLabel = document.createElement('div');
+        dateLabel.className = 'subhead';
+        dateLabel.textContent = orderDate;
+        orderLabel.append(orderId, dateLabel);
+        appendCell(row, orderLabel);
+
+        const customer = document.createElement('div');
+        customer.className = 'order-detail';
+        const customerName = document.createElement('strong');
+        customerName.textContent = order.customer_name;
+        const customerEmail = document.createElement('div');
+        customerEmail.textContent = order.customer_email;
+        customer.append(customerName, customerEmail);
+        appendCell(row, customer);
+
+        const delivery = document.createElement('div');
+        delivery.className = 'order-detail';
+        const phone = document.createElement('strong');
+        phone.textContent = order.phone;
+        const address = document.createElement('div');
+        address.textContent = order.delivery_address;
+        delivery.append(phone, address);
+        appendCell(row, delivery);
+
+        const items = document.createElement('div');
+        items.className = 'order-lines';
+        for (const item of (order.order_items || [])) {
+          const line = document.createElement('div');
+          line.textContent = `${item.product_name} × ${item.quantity}`;
+          items.append(line);
+        }
+        appendCell(row, items);
+        appendCell(row, `₱${Number(order.total).toFixed(2)}`);
+
+        const statusCell = document.createElement('td');
+        statusCell.className = 'status-cell';
+        const controls = document.createElement('div');
+        controls.className = 'actions';
+        const select = document.createElement('select');
+        select.className = 'status-select';
+        select.setAttribute('aria-label', `Update status for order ${order.id.slice(0, 8)}`);
+        for (const value of orderStatuses) {
+          const option = document.createElement('option');
+          option.value = value;
+          option.textContent = value.replaceAll('_', ' ');
+          option.selected = value === order.status;
+          select.append(option);
+        }
+        const save = document.createElement('button');
+        save.type = 'button';
+        save.textContent = 'Save';
+        save.addEventListener('click', async () => {
+          save.disabled = true;
+          const { error } = await supabase.from('orders').update({ status: select.value }).eq('id', order.id);
+          save.disabled = false;
+          if (error) return setStatus(`Could not update order status: ${error.message}`, true);
+          const found = cachedOrders.find(item => item.id === order.id);
+          if (found) found.status = select.value;
+          renderOrders();
+          setStatus(`Order #${order.id.slice(0, 8).toUpperCase()} updated to ${select.value.replaceAll('_', ' ')}.`);
+          window.setTimeout(() => { status.hidden = true; }, 2600);
+        });
+        controls.append(select, save);
+        statusCell.append(controls);
+        row.append(statusCell);
+        tbody.append(row);
+      }
+    }
+
+    async function loadOrders() {
+      const { data: orders, error } = await supabase.from('orders')
+        .select('id, user_id, customer_name, customer_email, phone, delivery_address, status, total, created_at')
+        .order('created_at', { ascending: false }).limit(500);
+      if (error) return setStatus(`Could not load orders: ${error.message}`, true);
+      const ids = (orders || []).map(order => order.id);
+      let items = [];
+      if (ids.length) {
+        const { data, error: itemsError } = await supabase.from('order_items')
+          .select('order_id, product_name, unit_price, quantity, line_total').in('order_id', ids);
+        if (itemsError) return setStatus(`Could not load order items: ${itemsError.message}`, true);
+        items = data || [];
+      }
+      const itemsByOrder = new Map();
+      for (const item of items) {
+        if (!itemsByOrder.has(item.order_id)) itemsByOrder.set(item.order_id, []);
+        itemsByOrder.get(item.order_id).push(item);
+      }
+      cachedOrders = (orders || []).map(order => ({ ...order, order_items: itemsByOrder.get(order.id) || [] }));
+      renderOrders();
+    }
+
+    async function refreshDashboard() {
+      const button = document.getElementById('refresh-users');
+      button.disabled = true;
+      setStatus('Refreshing accounts and orders…');
+      await loadAccounts();
+      if (!status.classList.contains('error')) await loadOrders();
+      button.disabled = false;
+      if (!status.classList.contains('error')) status.hidden = true;
     }
 
     if (!SUPABASE_URL || !SUPABASE_PUBLISHABLE_KEY) {
@@ -155,8 +308,9 @@
           welcome.textContent = `Signed in as ${user.email || 'administrator'}.`;
           dashboard.hidden = false;
           actions.hidden = false;
-          await loadAccounts();
-          document.getElementById('refresh-users').addEventListener('click', loadAccounts);
+          await refreshDashboard();
+          document.getElementById('refresh-users').addEventListener('click', refreshDashboard);
+          document.getElementById('order-filter').addEventListener('change', renderOrders);
           document.getElementById('sign-out').addEventListener('click', async () => {
             await supabase.auth.signOut();
             window.location.replace('login.html');

@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffe4e1">
+  <title>FEMDESAL — Order management</title>
+  <style>
+    :root { --rose:#b5475e; --ink:#39232a; --muted:#76666a; --pink:#ffe4e1; }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; padding:24px; background:var(--pink); color:var(--ink); font-family:Arial,sans-serif; }
+    header { display:flex; align-items:center; justify-content:space-between; gap:16px 24px; flex-wrap:wrap; padding:16px 24px; background:#fff; border-radius:10px; box-shadow:0 4px 14px rgba(74,39,44,.1); }
+    .brand { color:var(--rose); font-size:24px; font-weight:900; letter-spacing:1px; text-decoration:none; }
+    nav { display:flex; flex-wrap:wrap; gap:6px; }
+    nav a { padding:9px 11px; color:#713342; border-radius:6px; font-size:14px; font-weight:700; text-decoration:none; }
+    nav a:hover { background:#fff0f2; }
+    button, .button { display:inline-block; min-height:40px; padding:10px 14px; color:#fff; background:var(--rose); border:0; border-radius:7px; font:inherit; font-size:14px; font-weight:700; text-decoration:none; cursor:pointer; }
+    button:hover, .button:hover { background:#96384e; }
+    button:disabled { opacity:.6; cursor:wait; }
+    button.secondary, .button.secondary { color:var(--rose); background:#fff0f2; }
+    .toolbar { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+    main { width:min(1280px,100%); margin:42px auto; }
+    .heading { display:flex; align-items:end; justify-content:space-between; gap:18px; flex-wrap:wrap; margin-bottom:20px; }
+    .eyebrow { margin:0 0 8px; color:var(--rose); font-size:12px; font-weight:800; letter-spacing:2px; text-transform:uppercase; }
+    h1 { margin:0; font-family:Georgia,serif; font-size:clamp(32px,5vw,44px); }
+    .subhead { color:var(--muted); line-height:1.5; }
+    .stats { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin:22px 0; }
+    .stat,.panel { background:#fffafa; border:1px solid rgba(181,71,94,.12); border-radius:14px; box-shadow:0 8px 26px rgba(94,43,54,.07); }
+    .stat { padding:18px; }
+    .stat-label { display:block; color:var(--muted); font-size:13px; font-weight:700; }
+    .stat-value { display:block; margin-top:6px; color:var(--rose); font-family:Georgia,serif; font-size:32px; }
+    .panel { overflow:hidden; }
+    .panel-head { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; padding:18px 20px; border-bottom:1px solid #f0dfe2; }
+    h2 { margin:0; font-size:18px; }
+    select { padding:9px 11px; border:1px solid #e4cdd2; border-radius:6px; background:#fff; color:var(--ink); font:inherit; }
+    .table-wrap { overflow-x:auto; }
+    table { width:100%; min-width:1120px; border-collapse:collapse; text-align:left; }
+    th,td { padding:13px 15px; border-bottom:1px solid #f3e7e9; vertical-align:top; font-size:13px; }
+    th { color:var(--muted); background:#fff6f7; font-size:11px; letter-spacing:.6px; text-transform:uppercase; }
+    tr:last-child td { border-bottom:0; }
+    .customer { min-width:170px; overflow-wrap:anywhere; line-height:1.5; }
+    .delivery { min-width:190px; max-width:260px; overflow-wrap:anywhere; line-height:1.5; }
+    .items { min-width:160px; line-height:1.6; }
+    .status-controls { display:grid; gap:8px; min-width:150px; }
+    .status-controls select { text-transform:capitalize; }
+    .status-badge { display:inline-block; padding:5px 9px; color:#713342; background:#fff0f2; border-radius:999px; font-size:11px; font-weight:800; text-transform:capitalize; white-space:nowrap; }
+    .status-badge.delivered { color:#fff; background:#52846d; }
+    .status-badge.cancelled { color:#fff; background:#8c7277; }
+    .status-badge.ready { color:#68470a; background:#fff0c2; }
+    .notice { margin:0 0 18px; padding:13px 15px; color:#713342; background:#fff; border:1px solid #f1c7d0; border-radius:9px; line-height:1.5; }
+    .notice.error { color:#8a2434; background:#ffe8eb; }
+    .empty { padding:30px 20px; color:var(--muted); text-align:center; }
+    [hidden] { display:none !important; }
+    @media(max-width:800px) {
+      body { padding:12px; }
+      header { justify-content:center; padding:16px; }
+      .brand { width:100%; text-align:center; }
+      nav { justify-content:center; }
+      main { margin:28px auto; }
+      .stats { grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
+      .stat { padding:14px; }
+      .stat-value { font-size:28px; }
+    }
+    @media(max-width:430px) { .stats { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <a class="brand" href="index.html">FEMDESAL</a>
+    <nav aria-label="Main navigation"><a href="index.html">Home</a><a href="products.html">Products</a><a href="user.html">My account</a><a href="admin.html">Admin dashboard</a></nav>
+    <div class="toolbar" id="toolbar" hidden>
+      <button class="secondary" type="button" id="refresh">Refresh</button>
+      <button type="button" id="sign-out">Sign out</button>
+    </div>
+  </header>
+  <main>
+    <div class="heading">
+      <div><p class="eyebrow">FEMDESAL operations</p><h1>Order management</h1><p class="subhead" id="welcome">Verifying administrator access…</p></div>
+      <a class="button secondary" href="admin.html">Back to dashboard</a>
+    </div>
+    <p class="notice" id="notice" role="status" aria-live="polite">Loading secure order queue…</p>
+    <section id="orders-app" hidden>
+      <div class="stats" aria-label="Order status counts">
+        <article class="stat"><span class="stat-label">Pending / preparing</span><strong class="stat-value" id="active-count">0</strong></article>
+        <article class="stat"><span class="stat-label">Ready to dispatch</span><strong class="stat-value" id="ready-count">0</strong></article>
+        <article class="stat"><span class="stat-label">Out for delivery</span><strong class="stat-value" id="delivery-count">0</strong></article>
+        <article class="stat"><span class="stat-label">Completed</span><strong class="stat-value" id="completed-count">0</strong></article>
+      </div>
+      <section class="panel" aria-labelledby="queue-title">
+        <div class="panel-head">
+          <div><h2 id="queue-title">Customer orders</h2><span class="subhead">Private delivery details are visible only to the account owner and administrators.</span></div>
+          <label for="filter" class="subhead">View <select id="filter"><option value="active">Needs action</option><option value="ready">Ready to dispatch</option><option value="out_for_delivery">Out for delivery</option><option value="completed">Completed</option><option value="all">All orders</option></select></label>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Order / date</th><th>Customer</th><th>Delivery details</th><th>Items</th><th>Total</th><th>Status / update</th></tr></thead>
+            <tbody id="order-rows"></tbody>
+          </table>
+          <p class="empty" id="empty" hidden>No orders match this view yet.</p>
+        </div>
+      </section>
+    </section>
+  </main>
+  <script type="module">
+    import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+    import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from './js/supabase-config.js';
+    const notice = document.getElementById('notice');
+    const app = document.getElementById('orders-app');
+    let supabase;
+    let orders = [];
+    const statuses = ['pending','preparing','ready','out_for_delivery','delivered','cancelled'];
+
+    function setNotice(text, error = false) {
+      notice.textContent = text;
+      notice.classList.toggle('error', error);
+      notice.hidden = false;
+    }
+    function filteredOrders() {
+      const filter = document.getElementById('filter').value;
+      if (filter === 'active') return orders.filter(o => ['pending','preparing'].includes(o.status));
+      if (filter === 'completed') return orders.filter(o => ['delivered','cancelled'].includes(o.status));
+      if (filter === 'all') return orders;
+      return orders.filter(o => o.status === filter);
+    }
+    function render() {
+      document.getElementById('active-count').textContent = orders.filter(o => ['pending','preparing'].includes(o.status)).length;
+      document.getElementById('ready-count').textContent = orders.filter(o => o.status === 'ready').length;
+      document.getElementById('delivery-count').textContent = orders.filter(o => o.status === 'out_for_delivery').length;
+      document.getElementById('completed-count').textContent = orders.filter(o => ['delivered','cancelled'].includes(o.status)).length;
+      const rows = document.getElementById('order-rows');
+      const visible = filteredOrders();
+      rows.replaceChildren();
+      document.getElementById('empty').hidden = visible.length > 0;
+      for (const order of visible) {
+        const row = document.createElement('tr');
+        const date = new Date(order.created_at).toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'});
+        const idAndDate = document.createElement('td');
+        const id = document.createElement('strong'); id.textContent = `#${order.id.slice(0,8).toUpperCase()}`;
+        const dateText = document.createElement('div'); dateText.className='subhead'; dateText.textContent=date;
+        idAndDate.append(id,dateText); row.append(idAndDate);
+
+        const customer = document.createElement('td'); customer.className='customer';
+        const name = document.createElement('strong'); name.textContent=order.customer_name;
+        const email = document.createElement('div'); email.textContent=order.customer_email;
+        customer.append(name,email); row.append(customer);
+
+        const delivery = document.createElement('td'); delivery.className='delivery';
+        const phone = document.createElement('strong'); phone.textContent=order.phone;
+        const address = document.createElement('div'); address.textContent=order.delivery_address;
+        delivery.append(phone,address); row.append(delivery);
+
+        const itemCell = document.createElement('td'); itemCell.className='items';
+        for (const item of order.order_items) { const line=document.createElement('div'); line.textContent=`${item.product_name} × ${item.quantity}`; itemCell.append(line); }
+        row.append(itemCell);
+        const total = document.createElement('td'); total.textContent=`₱${Number(order.total).toFixed(2)}`; row.append(total);
+
+        const statusCell=document.createElement('td');
+        const controls=document.createElement('div'); controls.className='status-controls';
+        const select=document.createElement('select'); select.setAttribute('aria-label',`Status for order ${order.id.slice(0,8)}`);
+        for (const value of statuses) { const option=document.createElement('option'); option.value=value; option.textContent=value.replaceAll('_',' '); option.selected=value===order.status; select.append(option); }
+        const save=document.createElement('button'); save.type='button'; save.textContent='Save status';
+        save.addEventListener('click',async()=>{
+          save.disabled=true;
+          const {error}=await supabase.from('orders').update({status:select.value}).eq('id',order.id);
+          save.disabled=false;
+          if(error) return setNotice(`Could not update order: ${error.message}`,true);
+          order.status=select.value; render(); setNotice(`Order #${order.id.slice(0,8).toUpperCase()} updated to ${select.value.replaceAll('_',' ')}.`);
+          window.setTimeout(()=>{notice.hidden=true;},2500);
+        });
+        controls.append(select,save); statusCell.append(controls); row.append(statusCell);
+        rows.append(row);
+      }
+    }
+    async function loadOrders() {
+      const {data,error}=await supabase.from('orders').select('id,customer_name,customer_email,phone,delivery_address,status,total,created_at').order('created_at',{ascending:false}).limit(500);
+      if(error) return setNotice(`Could not load orders: ${error.message}`,true);
+      const list=data||[];
+      let items=[];
+      if(list.length){
+        const {data:itemData,error:itemError}=await supabase.from('order_items').select('order_id,product_name,quantity').in('order_id',list.map(o=>o.id));
+        if(itemError) return setNotice(`Could not load order items: ${itemError.message}`,true);
+        items=itemData||[];
+      }
+      const byOrder=new Map();
+      for(const item of items){if(!byOrder.has(item.order_id))byOrder.set(item.order_id,[]);byOrder.get(item.order_id).push(item);}
+      orders=list.map(order=>({...order,order_items:byOrder.get(order.id)||[]}));
+      render(); notice.hidden=true;
+    }
+
+    if(!SUPABASE_URL||!SUPABASE_PUBLISHABLE_KEY){setNotice('Supabase is not configured.',true);}
+    else {
+      supabase=createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+      const {data:{user},error:authError}=await supabase.auth.getUser();
+      if(authError||!user) window.location.replace('login.html');
+      else {
+        const {data:profile,error}=await supabase.from('profiles').select('role').eq('id',user.id).single();
+        if(error||profile?.role!=='admin'){
+          setNotice('This page is restricted to administrators.',true);
+          window.setTimeout(()=>window.location.replace('user.html'),1500);
+        } else {
+          document.getElementById('welcome').textContent=`Signed in as ${user.email||'administrator'}.`;
+          document.getElementById('toolbar').hidden=false;
+          app.hidden=false;
+          await loadOrders();
+          document.getElementById('filter').addEventListener('change',render);
+          document.getElementById('refresh').addEventListener('click',loadOrders);
+          document.getElementById('sign-out').addEventListener('click',async()=>{await supabase.auth.signOut();window.location.replace('login.html');});
+        }
+      }
+    }
+  </script>
+</body>
+</html>
